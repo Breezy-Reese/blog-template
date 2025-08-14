@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Strawberry — Responsive Blog Template</title>
+  <meta name="description" content="Strawberry — a clean, responsive blog template: single file with HTML, CSS and JavaScript." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    /* -------------------------------
+       Variables & Reset
+       ------------------------------- */
+    :root{
+      --bg: #0f1724;
+      --card: #0b1220;
+      --muted: #94a3b8;
+      --accent: linear-gradient(135deg,#ff7a7a,#ff3b5c);
+      --accent-color: #ff6b6b;
+      --glass: rgba(255,255,255,0.04);
+      --radius: 14px;
+      --max-width: 1100px;
+      --gap: 1.25rem;
+      --shadow: 0 6px 18px rgba(2,6,23,0.6);
+      --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:var(--font-sans);
+      background:linear-gradient(180deg,#0b1220 0%, #071025 100%);
+      color: #e6eef8;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      line-height:1.5;
+      padding:2rem 1rem;
+    }
+
+    /* Topics card used inside content */
+    .topic-card{
+      background:var(--card);
+      border-radius:10px;
+      padding:1rem;
+      box-shadow:0 8px 24px rgba(2,6,23,0.5);
+      margin-bottom:1rem;
+      cursor:pointer;
+      transition:transform .18s ease, box-shadow .18s ease;
+    }
+    .topic-card:hover{ transform: translateY(-4px); }
+    .topic-card h3{ margin:0; font-size:1.05rem }
+    .topic-body{ display:none; margin-top:.75rem; color:var(--muted); }
+    .topic-body.open{ display:block; }
+    .read-full{ margin-top:0.75rem; display:block; color:var(--accent-color); font-weight:600; text-decoration:none }
+
+    /* -------------------------------
+       Layout
+       ------------------------------- */
+    .site{
+      max-width:var(--max-width);
+      margin:0 auto;
+      display:grid;
+      grid-template-columns: 1fr;
+      gap:var(--gap);
+    }
+
+    header{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:1rem;
+      margin-bottom:0.5rem;
+    }
+
+    .brand{
+      display:flex;align-items:center;gap:0.75rem;
+    }
+    .logo{
+      width:42px;height:42px;border-radius:10px;
+      background:var(--accent);
+      display:flex;align-items:center;justify-content:center;
+      font-weight:800;color:#2b0a0a;box-shadow:0 6px 16px rgba(14,30,40,0.5);
+    }
+    .brand h1{font-size:1.05rem;margin:0;text-transform:capitalize}
+    .brand p{margin:0;font-size:.8rem;color:var(--muted)}
+
+    nav{
+      display:flex;align-items:center;gap:0.75rem;
+    }
+    .nav-links{display:none}
+    .btn{
+      background:transparent;border:1px solid rgba(255,255,255,0.06);padding:0.5rem 0.75rem;border-radius:10px;font-weight:600;color:inherit;cursor:pointer;
+      backdrop-filter: blur(6px);
+    }
+
+    /* -------------------------------
+       Hero
+       ------------------------------- */
+    .hero{
+      display:grid;gap:1rem;padding:1.25rem;border-radius:var(--radius);background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));box-shadow:var(--shadow);
+    }
+    .hero-top{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem}
+    .hero h2{margin:0;font-size:1.6rem}
+    .hero p{margin:0;color:var(--muted)}
+    .search{display:flex;gap:0.5rem;align-items:center}
+    .search input{background:transparent;border:1px solid rgba(255,255,255,0.04);padding:0.6rem 0.75rem;border-radius:10px;color:inherit;min-width:180px}
+
+    /* -------------------------------
+       Grid: posts + sidebar
+       ------------------------------- */
+    .content{
+      display:grid;grid-template-columns: 1fr;gap:1rem;margin-top:0.5rem;
+    }
+
+    .posts{
+      display:grid;grid-template-columns: 1fr;gap:1rem;
+    }
+
+    .card{
+      display:flex;flex-direction:column;background:var(--card);border-radius:12px;overflow:hidden;box-shadow:0 8px 24px rgba(2,6,23,0.5);
+    }
+
+    .card img{width:100%;height:190px;object-fit:cover;display:block}
+    .card .card-body{padding:1rem}
+    .meta{display:flex;gap:0.75rem;align-items:center;color:var(--muted);font-size:.85rem}
+    .title{font-size:1.1rem;margin:0.45rem 0 0.6rem}
+    .excerpt{color:var(--muted);font-size:0.95rem;margin:0 0 0.9rem}
+    .read-more{margin-top:auto;padding:0.6rem 1rem;border-top:1px solid rgba(255,255,255,0.02);display:flex;align-items:center;justify-content:space-between}
+
+    /* -------------------------------
+       Sidebar
+       ------------------------------- */
+    aside{display:none}
+    .widget{background:var(--glass);padding:1rem;border-radius:10px}
+    .newsletter input{width:100%;padding:0.6rem;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:inherit}
+
+    /* -------------------------------
+       Footer
+       ------------------------------- */
+    footer{margin-top:1.25rem;color:var(--muted);font-size:.9rem;text-align:center}
+
+    /* -------------------------------
+       Responsive
+       ------------------------------- */
+    @media(min-width:720px){
+      .nav-links{display:flex;gap:0.5rem}
+      .search input{min-width:260px}
+      .site{grid-template-columns: 1fr;}
+      .content{grid-template-columns: 2fr 360px}
+      .posts{grid-template-columns: 1fr}
+      aside{display:block}
+    }
+
+    @media(min-width:1040px){
+      .posts{grid-template-columns: 1fr 1fr;}
+      .card img{height:220px}
+    }
+
+    /* small niceties */
+    .tag{font-size:.75rem;padding:.25rem .5rem;border-radius:999px;background:rgba(255,255,255,0.03);color:var(--accent-color);border:1px solid rgba(255,255,255,0.02)}
+    .author{display:flex;gap:0.5rem;align-items:center}
+    .avatar{width:34px;height:34px;border-radius:999px;overflow:hidden;background:#0b1520;display:inline-flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,0.03)}
+    a{color:inherit;text-decoration:none}
+
+  </style>
+</head>
+<body>
+  <div class="site">
+    <header>
+      <div class="brand">
+        <div class="logo">S</div>
+        <div>
+          <h1>strawberry</h1>
+          <p>Journal • stories &amp; thoughts</p>
+        </div>
+      </div>
+
+      <nav>
+        <div class="nav-links">
+          <a class="btn" href="#">Home</a>
+          <a class="btn" id="navTopics" href="#topics-section">Topics</a>
+          <a class="btn" href="#">About</a>
+        </div>
+        <div class="search">
+          <input id="search" placeholder="Search posts, tags..." />
+          <button class="btn" id="menuToggle" aria-label="Open menu">☰</button>
+        </div>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero-top">
+          <div>
+            <h2>Latest stories on design, code and life</h2>
+            <p>Hand-crafted articles, tutorials and long-reads for curious people.</p>
+          </div>
+          <div>
+            <small style="color:var(--muted)">Subscribe for weekly highlights</small>
+            <div style="display:flex;gap:.5rem;margin-top:.5rem">
+              <input placeholder="Your email" class="btn" style="padding:0.5rem 0.75rem;min-width:200px;background:transparent;border:1px solid rgba(255,255,255,0.04)" />
+              <button class="btn">Subscribe</button>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;margin-top: .75rem">
+          <article class="card">
+            <img src="tommao-wang-SwT4yagvpzs-unsplash.jpg" alt="Design thumbnail">
+            <div class="card-body">
+              <div class="meta"><span class="tag">Design</span><span>•</span><span>Jun 18, 2025</span></div>
+              <h3 class="title">Design systems: building for scale</h3>
+              <p class="excerpt">How teams build and maintain design systems that scale across multiple products and platforms.</p>
+              <div class="read-more">
+                <div class="author"><div class="avatar">A</div><div style="font-size:.9rem">Ada White • 6 min read</div></div>
+                <a href="#">Read →</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="card">
+            <img src="toa-heftiba-DMxHZhWw-nM-unsplash.jpg" alt="Code thumbnail">
+            <div class="card-body">
+              <div class="meta"><span class="tag">Code</span><span>•</span><span>May 2, 2025</span></div>
+              <h3 class="title">Modern CSS layouts without frameworks</h3>
+              <p class="excerpt">A practical guide to CSS grid and flexbox patterns that reduce dependencies and file sizes.</p>
+              <div class="read-more">
+                <div class="author"><div class="avatar">J</div><div style="font-size:.9rem">Julius K • 8 min read</div></div>
+                <a href="#">Read →</a>
+              </div>
+            </div>
+          </article>
+
+        </div>
+      </section>
+
+      <!-- Topics section inserted here -->
+      <section id="topics-section" style="margin-top:1rem">
+        <h2 style="margin:0 0 .75rem 0">Topics to read</h2>
+
+        <!-- Topic cards: clicking expands to show full reading content -->
+        <div class="topic-card" data-topic="Design">
+          <h3>Design — Design systems: building for scale</h3>
+          <div class="topic-body">
+            <p>Design systems are the backbone of consistent user experiences across products. In this article we explore how teams document components, create tokens for visual language, and scale governance across teams. Key takeaways: prioritize accessibility, version tokens, and include migration plans.</p>
+            <a class="read-full" href="#">Read the full story →</a>
+          </div>
+        </div>
+
+        <div class="topic-card" data-topic="Code">
+          <h3>Code — Modern CSS layouts without frameworks</h3>
+          <div class="topic-body">
+            <p>Framework-free layouts make your site lighter and more maintainable. This piece shows practical grid/flex patterns, progressive enhancement, and utility-first approaches without pulling in heavy libraries.</p>
+            <a class="read-full" href="#">Read the full story →</a>
+          </div>
+        </div>
+
+        <div class="topic-card" data-topic="Travel">
+          <h3>Travel — A city, two bikes and one perfect espresso</h3>
+          <div class="topic-body">
+            <p>Short travels often hide the biggest lessons. This narrative walks through a day in a city, the smells of the market, and the small rituals that make travel meaningful.</p>
+            <a class="read-full" href="#">Read the full story →</a>
+          </div>
+        </div>
+
+        <div class="topic-card" data-topic="Productivity">
+          <h3>Productivity — Tiny habits that compound into big wins</h3>
+          <div class="topic-body">
+            <p>Small, daily habits create more momentum than a single marathon. Learn how to design 10-minute rituals that help you ship consistently and avoid burnout.</p>
+            <a class="read-full" href="#">Read the full story →</a>
+          </div>
+        </div>
+
+        <div class="topic-card" data-topic="Lifestyle">
+          <h3>Lifestyle — Minimalism: beyond white walls</h3>
+          <div class="topic-body">
+            <p>Minimalism is clarity — not just removing items. This article gives practical steps to choose what matters, from routines to relationships and creative focus.</p>
+            <a class="read-full" href="#">Read the full story →</a>
+          </div>
+        </div>
+
+      </section>
+
+      <section class="content">
+        <div class="posts">
+
+          <!-- Post 1 -->
+          <article class="card">
+            <img src="lesha-tuman-2qjPlJKnZ6M-unsplash.jpg" alt="Post image">
+            <div class="card-body">
+              <div class="meta"><span class="tag">Travel</span><span>•</span><span>Apr 10, 2025</span></div>
+              <h3 class="title">A city, two bikes and one perfect espresso</h3>
+              <p class="excerpt">Short travels often hide the biggest lessons. This one was about slowing down and looking for details.</p>
+              <div class="read-more">
+                <div class="author"><div class="avatar">M</div><div style="font-size:.9rem">Miri • 4 min read</div></div>
+                <a href="#">Read →</a>
+              </div>
+            </div>
+          </article>
+
+          <!-- Post 2 -->
+          <article class="card">
+            <img src="eugenia-pankiv-nXxVdRsqVTA-unsplash.jpg" alt="Post image">
+            <div class="card-body">
+              <div class="meta"><span class="tag">Productivity</span><span>•</span><span>Mar 1, 2025</span></div>
+              <h3 class="title">Tiny habits that compound into big wins</h3>
+              <p class="excerpt">How 10 minutes of deliberate work every day creates more momentum than a single marathon push.</p>
+              <div class="read-more">
+                <div class="author"><div class="avatar">R</div><div style="font-size:.9rem">Rina • 5 min read</div></div>
+                <a href="#">Read →</a>
+              </div>
+            </div>
+          </article>
+
+          <!-- Post 3 -->
+          <article class="card">
+            <img src="chris-weiher-MrF48GjKUmA-unsplash.jpg" alt="Post image">
+            <div class="card-body">
+              <div class="meta"><span class="tag">Lifestyle</span><span>•</span><span>Feb 14, 2025</span></div>
+              <h3 class="title">Minimalism: beyond white walls</h3>
+              <p class="excerpt">Minimalism is not amount of stuff — it's the clarity to choose what matters. Practical steps inside.</p>
+              <div class="read-more">
+                <div class="author"><div class="avatar">K</div><div style="font-size:.9rem">K. Otieno • 7 min read</div></div>
+                <a href="#">Read →</a>
+              </div>
+            </div>
+          </article>
+
+        </div>
+
+        <aside>
+          <div style="display:flex;flex-direction:column;gap:1rem">
+            <div class="widget">
+              <h4 style="margin:0 0 .5rem 0">About</h4>
+              <p style="margin:0;color:var(--muted)">Strawberry is a small journal about design, code and simple life. Published weekly from Nairobi.</p>
+            </div>
+
+            <div class="widget newsletter">
+              <h4 style="margin:0 0 .5rem 0">Newsletter</h4>
+              <input placeholder="name@domain.com" aria-label="email" />
+              <div style="display:flex;gap:.5rem;margin-top:.5rem">
+                <button class="btn">Sign up</button>
+                <button class="btn">No thanks</button>
+              </div>
+            </div>
+
+            <div class="widget">
+              <h4 style="margin:0 0 .5rem 0">Popular</h4>
+              <ol style="margin:0;padding-left:1.1rem;color:var(--muted)">
+                <li style="margin:.5rem 0"><a href="#">Design systems: building for scale</a></li>
+                <li style="margin:.5rem 0"><a href="#">Modern CSS layouts without frameworks</a></li>
+                <li style="margin:.5rem 0"><a href="#">A city, two bikes and one perfect espresso</a></li>
+              </ol>
+            </div>
+
+            <div class="widget">
+              <h4 style="margin:0 0 .5rem 0">Tags</h4>
+              <div style="display:flex;flex-wrap:wrap;gap:.5rem">
+                <span class="tag">Design</span>
+                <span class="tag">Code</span>
+                <span class="tag">Travel</span>
+                <span class="tag">Productivity</span>
+                <span class="tag">Lifestyle</span>
+              </div>
+            </div>
+
+          </div>
+        </aside>
+
+      </section>
+
+      <footer>
+        <p>© 2025 strawberry • Built with care · <a href="#">Privacy</a> · <a href="#">Contact</a></p>
+      </footer>
+
+    </main>
+  </div>
+
+<script>
+// Topic expand/collapse behavior + nav scroll
+const topicCards = Array.from(document.querySelectorAll('.topic-card'));
+function closeAllTopics() {
+  topicCards.forEach(c => {
+    c.querySelector('.topic-body').classList.remove('open');
+  });
+}
+
+topicCards.forEach(card => {
+  card.addEventListener('click', (e) => {
+    // ignore clicks on the 'Read the full story' link itself
+    if (e.target.closest('a')) return;
+    const body = card.querySelector('.topic-body');
+    const isOpen = body.classList.contains('open');
+    closeAllTopics();
+    if (!isOpen) {
+      body.classList.add('open');
+      // scroll into view nicely
+      card.scrollIntoView({behavior: 'smooth', block: 'center'});
+    }
+  });
+});
+
+// Smooth-scroll nav Topics to the topics section
+const navTopics = document.getElementById('navTopics');
+if (navTopics) {
+  navTopics.addEventListener('click', (e) => {
+    e.preventDefault();
+    const el = document.getElementById('topics-section');
+    if (el) el.scrollIntoView({behavior: 'smooth', block: 'start'});
+  });
+}
+
+// Search filter (keeps previous search behavior)
+const searchInput = document.getElementById('search');
+if (searchInput) {
+  searchInput.addEventListener('input', (e)=>{
+    const q = e.target.value.toLowerCase().trim();
+    const articles = document.querySelectorAll('.posts .card');
+    articles.forEach(card=>{
+      const title = card.querySelector('.title')?.textContent.toLowerCase() || '';
+      const excerpt = card.querySelector('.excerpt')?.textContent.toLowerCase() || '';
+      if(!q || title.includes(q) || excerpt.includes(q)) card.style.display = '';
+      else card.style.display = 'none';
+    });
+    // also filter topics
+    topicCards.forEach(tc => {
+      const topic = tc.getAttribute('data-topic')?.toLowerCase() || '';
+      const heading = tc.querySelector('h3')?.textContent.toLowerCase() || '';
+      if (!q || heading.includes(q) || topic.includes(q)) tc.style.display = '';
+      else tc.style.display = 'none';
+    });
+  });
+}
+
+// Mobile menu toggle (keeps simple behavior)
+const menuToggle = document.getElementById('menuToggle');
+const navLinks = document.querySelector('.nav-links');
+if (menuToggle) {
+  menuToggle.addEventListener('click', ()=>{
+    navLinks.style.display = navLinks.style.display === 'flex' ? 'none' : 'flex';
+  });
+}
+
+// Close topics when clicking outside
+document.addEventListener('click', (e) => {
+  const inside = e.target.closest('.topic-card');
+  if (!inside) closeAllTopics();
+});
+
+</script>
+</body>
+</html>
